@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#141824">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Dental Mastery Planner</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #F5F2EC;
+  --deep: #141824;
+  --teal: #0D7C66;
+  --teal-light: #E3F4F0;
+  --teal-mid: #A8D9CF;
+  --red: #C0392B;
+  --red-light: #FDECEA;
+  --gold: #C9A84C;
+  --muted: #6B7280;
+  --border: #DDD8CE;
+  --white: #FFFFFF;
+  --card: #FFFFFF;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { overflow-x: hidden; height: 100%; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--deep);
+  min-height: 100vh;
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100vw;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: pan-y;
+  overscroll-behavior: none;
+}
+/* Prevent text selection on tap */
+.nav-tab, .chip, .btn, .item-row, .cb, .cat-header, .icon-btn {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Better touch targets for Android - min 48px */
+.nav-tab { min-height: 44px; display: flex; align-items: center; }
+.chip { min-height: 36px; display: inline-flex; align-items: center; }
+.btn { min-height: 44px; }
+.icon-btn { min-width: 44px; min-height: 44px; }
+.item-row { min-height: 48px; }
+.cb { width: 20px; height: 20px; }
+/* Remove iOS/Android input styling */
+input, textarea, select, button {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+}
+input[type="text"], input[type="date"], textarea {
+  border-radius: 8px;
+  font-size: 16px !important; /* Prevents auto-zoom on Android */
+}
+/* Smooth scrolling */
+.content, .modal-sheet, .toolbar {
+  -webkit-overflow-scrolling: touch;
+}
+/* Fix for Android status bar overlap */
+.app-nav {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+/* Fix bottom bar for Android home bar */
+.bottom-bar {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── NAV ── */
+.app-nav {
+  background: var(--deep);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  gap: 0;
+  width: 100%;
+  max-width: 100vw;
+}
+.nav-brand {
+  font-family: 'DM Serif Display', serif;
+  color: white;
+  font-size: 16px;
+  margin-right: 16px;
+  white-space: nowrap;
+}
+.nav-brand span { color: var(--teal-mid); }
+.nav-tabs { display: flex; gap: 4px; flex: 1; }
+.nav-tab {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #9ca3af;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.nav-tab:hover { color: white; background: rgba(255,255,255,0.08); }
+.nav-tab.active { color: white; background: rgba(255,255,255,0.14); }
+.nav-tab .tab-icon { margin-right: 6px; }
+.save-indicator {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: #4ade80;
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.save-indicator.show { opacity: 1; }
+
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── HERO STRIP ── */
+.hero-strip {
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.hero-strip h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.hero-strip h2 em { font-style: italic; color: var(--teal); }
+.hero-strip p { font-size: 13px; color: var(--muted); margin-top: 4px; max-width: 500px; }
+.stat-row { display: flex; gap: 24px; }
+.stat-box { text-align: right; }
+.stat-num { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--deep); line-height: 1; }
+.stat-lbl { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase; }
+
+/* ── TOOLBAR ── */
+.toolbar {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 56px;
+  z-index: 100;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: auto;
+}
+.toolbar::-webkit-scrollbar { display: none; }
+.chip {
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: white;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Inter', sans-serif;
+  white-space: nowrap;
+  color: var(--deep);
+}
+.chip:hover { border-color: var(--teal); color: var(--teal); }
+.chip.active { background: var(--teal); border-color: var(--teal); color: white; }
+.chip.red-active { background: var(--red); border-color: var(--red); color: white; }
+.search-input {
+  margin-left: auto;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: 'Inter', sans-serif;
+  background: white;
+  width: 160px;
+  outline: none;
+  min-height: 40px;
+}
+.search-input:focus { border-color: var(--teal); }
+
+/* ── CONTENT ── */
+.content { padding: 16px 16px 80px; }
+.cat-block { margin-bottom: 28px; }
+.cat-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.cat-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+}
+.cat-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+.cat-progress {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--teal);
+}
+.select-all-lnk {
+  font-size: 10px;
+  color: var(--teal);
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 6px;
+}
+.item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.12s;
+  user-select: none;
+}
+.item-row:hover { border-color: var(--teal); background: var(--teal-light); }
+.item-row.selected { border-color: var(--teal); background: var(--teal-light); }
+.item-row.selected.mastered { background: #d1fae5; border-color: #059669; }
+/* complications colours */
+.item-row.comp-selected { border-color: var(--red); background: var(--red-light); }
+.item-row.comp-selected.comp-known { background: #fde8e8; border-color: #c0392b; opacity: .7; }
+
+.cb {
+  width: 15px; height: 15px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700;
+  transition: all 0.12s;
+}
+.cb.checked { background: var(--teal); border-color: var(--teal); color: white; }
+.cb.mastered-cb { background: #059669; border-color: #059669; color: white; }
+.cb.comp-checked { background: var(--red); border-color: var(--red); color: white; }
+.cb.comp-known-cb { background: #16a34a; border-color: #16a34a; color: white; }
+
+.item-name { font-size: 14px; line-height: 1.5; }
+.item-name.strike { text-decoration: line-through; color: #9ca3af; }
+
+/* ── BOTTOM BAR ── */
+.bottom-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: white;
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 150;
+  width: 100%;
+  max-width: 100vw;
+}
+.bottom-info { font-size: 12px; color: var(--muted); }
+.bottom-info strong { color: var(--deep); }
+.btn-row { display: flex; gap: 8px; }
+.btn {
+  padding: 9px 20px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.15s;
+}
+.btn-teal { background: var(--teal); color: white; }
+.btn-teal:hover { background: #0a6657; }
+.btn-red { background: var(--red); color: white; }
+.btn-red:hover { background: #a93226; }
+.btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+
+/* ── COMPLICATIONS LEGEND ── */
+.legend {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  padding: 10px 16px;
+  background: #fff8f8;
+  border-bottom: 1px solid #fecaca;
+  font-size: 11px;
+  color: var(--muted);
+}
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+/* ── DASHBOARD TAB ── */
+.dashboard { padding: 16px 16px 80px; }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+.dash-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.dash-card-num { font-family: 'DM Serif Display', serif; font-size: 40px; color: var(--teal); line-height: 1; }
+.dash-card-num.red { color: var(--red); }
+.dash-card-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.dash-card-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #9ca3af; margin-top: 8px; }
+.progress-bar-wrap { background: var(--bg); border-radius: 999px; height: 6px; margin-top: 10px; overflow: hidden; }
+.progress-bar-fill { height: 100%; border-radius: 999px; background: var(--teal); transition: width 0.5s; }
+.progress-bar-fill.red { background: var(--red); }
+
+.dash-section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.cat-progress-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+.cat-prog-row { display: flex; align-items: center; gap: 12px; background: white; border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+.cat-prog-icon { font-size: 20px; }
+.cat-prog-name { font-size: 13px; font-weight: 500; flex: 1; }
+.cat-prog-bar-wrap { width: 120px; background: var(--bg); border-radius: 999px; height: 5px; }
+.cat-prog-bar { height: 100%; border-radius: 999px; background: var(--teal); }
+.cat-prog-frac { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); width: 48px; text-align: right; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+  background: var(--deep); color: white;
+  padding: 8px 20px; border-radius: 999px;
+  font-size: 12px; font-family: 'JetBrains Mono', monospace;
+  opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+.no-results { text-align: center; padding: 40px; color: var(--muted); font-size: 13px; }
+
+/* ══ UPGRADED DASHBOARD ══ */
+.dash-hero {
+  background: linear-gradient(135deg, var(--deep) 0%, #1e2d40 100%);
+  padding: 24px 20px 20px;
+  color: white;
+}
+.dash-hero-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 1.5px;
+  color: var(--teal-mid); margin-bottom: 16px;
+}
+.score-ring-wrap {
+  display: flex; align-items: center; gap: 20px; margin-bottom: 20px;
+}
+.score-ring {
+  width: 90px; height: 90px; flex-shrink: 0;
+  position: relative;
+}
+.score-ring svg { transform: rotate(-90deg); }
+.score-ring-track { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 8; }
+.score-ring-fill {
+  fill: none; stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s ease;
+}
+.score-ring-text {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.score-pct {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px; color: white; line-height: 1;
+}
+.score-lbl { font-size: 9px; color: var(--teal-mid); letter-spacing: 0.5px; margin-top: 2px; }
+.score-info { flex: 1; }
+.score-info-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px; color: white; line-height: 1.2; margin-bottom: 8px;
+}
+.score-info-sub { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+.dash-mini-stats {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 8px;
+}
+.dash-mini {
+  background: rgba(255,255,255,0.08);
+  border-radius: 10px; padding: 10px 8px; text-align: center;
+}
+.dash-mini-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px; line-height: 1;
+}
+.dash-mini-lbl { font-size: 9px; color: rgba(255,255,255,0.55); margin-top: 3px; letter-spacing: 0.3px; }
+
+/* DASHBOARD SECTIONS */
+.dash-section { padding: 16px 16px 0; }
+.dash-sec-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.dash-sec-title span { font-size: 20px; }
+
+/* ENHANCED CATEGORY BARS */
+.ecat-row {
+  background: white; border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px;
+  margin-bottom: 8px; cursor: pointer;
+  transition: all 0.15s;
+}
+.ecat-row:active { transform: scale(0.99); opacity: 0.85; }
+.ecat-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ecat-icon { font-size: 18px; }
+.ecat-name { font-size: 13px; font-weight: 600; flex: 1; }
+.ecat-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; font-weight: 700;
+}
+.ecat-bar-bg {
+  height: 7px; border-radius: 999px;
+  background: var(--bg); overflow: hidden;
+}
+.ecat-bar-fill {
+  height: 100%; border-radius: 999px;
+  transition: width 0.8s ease;
+}
+.ecat-meta {
+  display: flex; justify-content: space-between;
+  margin-top: 5px; font-size: 10px; color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* COMPLETED CATEGORIES */
+.completed-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px,1fr));
+  gap: 8px; margin-bottom: 8px;
+}
+.completed-card {
+  background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+  border: 1px solid #6ee7b7;
+  border-radius: 12px; padding: 12px;
+  text-align: center;
+}
+.completed-card-icon { font-size: 24px; margin-bottom: 4px; }
+.completed-card-name { font-size: 11px; font-weight: 600; color: #065f46; line-height: 1.3; }
+.completed-card-badge {
+  font-size: 9px; color: #059669;
+  font-family: 'JetBrains Mono', monospace; margin-top: 4px;
+}
+
+/* NEEDS ATTENTION */
+.attention-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px; background: white;
+  border: 1px solid #fecaca; border-left: 3px solid var(--red);
+  border-radius: 10px; margin-bottom: 6px;
+  cursor: pointer; transition: all 0.15s;
+}
+.attention-item:active { opacity: 0.8; }
+.attention-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+.attention-name { font-size: 13px; flex: 1; }
+.attention-tag { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+/* FULL SELECTED LIST */
+.selected-list-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; background: white;
+  border: 1px solid var(--border); border-radius: 10px;
+  margin-bottom: 6px; cursor: pointer; transition: all 0.15s;
+}
+.selected-list-item:active { opacity: 0.8; }
+.status-badge {
+  font-size: 9px; font-weight: 700; padding: 3px 7px;
+  border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+}
+.status-mastered { background: #d1fae5; color: #059669; }
+.status-selected { background: var(--teal-light); color: var(--teal); }
+.status-known    { background: #d1fae5; color: #059669; }
+.status-studying { background: var(--red-light); color: var(--red); }
+
+/* SHARE BUTTON */
+.share-btn {
+  width: 100%; padding: 14px;
+  background: white; color: var(--deep);
+  border: 2px solid var(--border); border-radius: 12px;
+  font-size: 14px; font-weight: 600;
+  font-family: 'Inter', sans-serif; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.2s; margin-bottom: 80px;
+}
+.share-btn:hover { border-color: var(--teal); color: var(--teal); }
+.share-btn:active { transform: scale(0.98); opacity: 0.85; }
+
+/* COLLAPSIBLE */
+.collapsible-toggle {
+  width: 100%; background: none; border: none;
+  text-align: left; padding: 8px 0 12px;
+  font-size: 12px; color: var(--teal); cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  display: flex; align-items: center; gap: 6px;
+}
+.empty-dash {
+  text-align: center; padding: 32px 20px;
+  color: var(--muted); font-size: 13px;
+}
+.empty-dash-icon { font-size: 40px; margin-bottom: 10px; }
+
+/* Android touch feedback */
+.item-row:active { opacity: 0.75; transform: scale(0.99); }
+.btn:active { opacity: 0.8; transform: scale(0.98); }
+.chip:active { opacity: 0.8; }
+.linked-item:active { opacity: 0.75; }
+.nav-tab:active { background: rgba(255,255,255,0.2) !important; }
+.save-note-btn:active { opacity: 0.8; }
+
+/* ── DETAIL MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(20,24,36,0.45);
+  backdrop-filter: blur(3px);
+  z-index: 500;
+  display: flex; align-items: flex-end;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s;
+}
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  background: var(--white);
+  border-radius: 20px 20px 0 0;
+  width: 100%; padding: 8px 20px calc(36px + env(safe-area-inset-bottom, 0px));
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.32,0.72,0,1);
+  max-height: 90vh; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-overlay.show .modal-sheet { transform: translateY(0); }
+.modal-handle {
+  width: 40px; height: 4px; background: var(--border);
+  border-radius: 999px; margin: 10px auto 16px;
+}
+.modal-header { margin-bottom: 16px; }
+.modal-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.modal-tag.proc { color: var(--teal); }
+.modal-tag.comp { color: var(--red); }
+.modal-title-text {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px; line-height: 1.3;
+  color: var(--deep);
+}
+.modal-section { margin-bottom: 18px; }
+.modal-section-label {
+  font-size: 10px; font-weight: 700;
+  color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.8px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.modal-section-label::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.notes-area {
+  width: 100%; min-height: 90px;
+  padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 10px;
+  font-size: 13px; font-family: 'Inter', sans-serif;
+  color: var(--deep); background: var(--bg);
+  outline: none; resize: vertical; line-height: 1.5;
+  transition: border-color 0.2s;
+}
+.notes-area:focus { border-color: var(--teal); background: var(--white); }
+.notes-area.comp-focus:focus { border-color: var(--red); }
+.save-note-btn {
+  margin-top: 8px; padding: 12px 18px;
+  background: var(--teal); color: white;
+  border: none; border-radius: 8px;
+  font-size: 14px; font-weight: 600;
+  font-family: 'Inter', sans-serif; cursor: pointer;
+  transition: all 0.15s;
+  width: 100%;
+  min-height: 48px;
+}
+.save-note-btn.red { background: var(--red); }
+.save-note-btn:hover { opacity: 0.88; }
+.linked-list { display: flex; flex-direction: column; gap: 6px; }
+.linked-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 14px;
+  border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg); cursor: pointer;
+  font-size: 13px; transition: all 0.15s;
+  min-height: 48px;
+}
+.linked-item:hover { border-color: var(--red); background: var(--red-light); }
+.linked-item.proc-link:hover { border-color: var(--teal); background: var(--teal-light); }
+.linked-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.linked-dot.comp { background: var(--red); }
+.linked-dot.proc { background: var(--teal); }
+.linked-empty { font-size: 12px; color: var(--muted); font-style: italic; }
+.note-preview {
+  font-size: 11px; color: var(--muted);
+  margin-top: 3px; font-style: italic;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="app-nav">
+  <div class="nav-brand">🦷 <span>Dental</span> Mastery</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('procedures')"><span class="tab-icon">📋</span>Procedures</button>
+    <button class="nav-tab" onclick="switchTab('complications')"><span class="tab-icon">⚠️</span>Complications</button>
+    <button class="nav-tab" onclick="switchTab('dashboard')"><span class="tab-icon">📊</span>Dashboard</button>
+  </div>
+  <div class="save-indicator" id="saveIndicator">● SAVED</div>
+</nav>
+
+<!-- ══════════ PROCEDURES PANEL ══════════ -->
+<div class="panel active" id="panel-procedures">
+  <div class="hero-strip">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--teal);letter-spacing:1px;margin-bottom:6px;">MODULE 1 — PROCEDURES</div>
+      <h2>Track every procedure<br>you want to <em>master</em></h2>
+      <p>Check procedures you're targeting. Mark them mastered as you gain competency. All progress saves automatically.</p>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-num" id="p-stat-selected">0</div>
+        <div class="stat-lbl">Selected</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="p-stat-mastered">0</div>
+        <div class="stat-lbl">Mastered</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar" id="p-toolbar">
+    <button class="chip active" onclick="filterProc('all',this)">All</button>
+    <input class="search-input" type="text" placeholder="Search procedures…" id="p-search" oninput="renderProc()">
+  </div>
+
+  <div class="content" id="p-content"></div>
+
+  <div class="bottom-bar">
+    <div class="bottom-info" id="p-bottom-info">Select procedures to track your journey</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="clearAll('proc')">Clear All</button>
+      <button class="btn btn-teal" onclick="exportData('proc')">⬇ Export</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ COMPLICATIONS PANEL ══════════ -->
+<div class="panel" id="panel-complications">
+  <div class="hero-strip">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--red);letter-spacing:1px;margin-bottom:6px;">MODULE 2 — COMPLICATIONS</div>
+      <h2>Know every complication<br>before it <em>happens</em></h2>
+      <p>Select complications you want to study. Mark them as known once you can recognize, prevent, and manage them.</p>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-num" id="c-stat-selected">0</div>
+        <div class="stat-lbl">Studying</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="c-stat-known">0</div>
+        <div class="stat-lbl">Known</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#fca5a5"></div> Selected to study</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#16a34a"></div> Marked as known (can recognize, prevent & manage)</div>
+  </div>
+
+  <div class="toolbar" id="c-toolbar">
+    <button class="chip active" onclick="filterComp('all',this)">All</button>
+    <input class="search-input" type="text" placeholder="Search complications…" id="c-search" oninput="renderComp()">
+  </div>
+
+  <div class="content" id="c-content"></div>
+
+  <div class="bottom-bar">
+    <div class="bottom-info" id="c-bottom-info">Select complications to build your clinical safety knowledge</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="clearAll('comp')">Clear All</button>
+      <button class="btn btn-red" onclick="exportData('comp')">⬇ Export</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ DASHBOARD PANEL ══════════ -->
+<div class="panel" id="panel-dashboard">
+  <div class="dashboard" id="dashboard-content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════
+const PROC_CATS = [
+  { id:'diagnostic', icon:'🔍', name:'Diagnostic & Examination', items:['Comprehensive oral examination','Periodic oral examination','Limited oral examination','Emergency oral examination','Bitewing radiographs','Periapical radiographs','Panoramic radiograph (OPG)','Cone Beam CT (CBCT) scan','Cephalometric radiograph','Occlusal radiograph','Dental photography (clinical)','Intraoral scanning (digital impressions)','Oral cancer screening','TMJ examination','Periodontal charting/probing','Study model/cast fabrication','Pulp vitality testing','Transillumination','Diagnodent (laser caries detection)'] },
+  { id:'preventive', icon:'🛡️', name:'Preventive Care', items:['Prophylaxis – adult','Prophylaxis – child','Fluoride treatment (topical)','Fluoride varnish application','Pit and fissure sealants','Dental health education/counseling','Diet counseling (caries prevention)','Custom mouthguard (sports)','Nightguard (bruxism)','Desensitizing treatment','Antimicrobial rinse therapy','Oral hygiene instruction','Space maintainers (pediatric)'] },
+  { id:'restorative', icon:'🔧', name:'Restorative', items:['Amalgam filling (Class I–V)','Composite resin filling (direct)','Glass ionomer cement restoration','Temporary/sedative filling','Indirect composite inlay','Porcelain inlay','Porcelain onlay','Gold inlay','Gold onlay','Pin retention restoration','Core build-up (post & core)','Cast post and core','Fiber post placement','Prefabricated metal post','Tunnel restoration','Slot restoration','Cusp capping','Repair of existing restoration'] },
+  { id:'prosthodontics', icon:'👑', name:'Crowns & Bridges', items:['Full cast gold crown','Porcelain-fused-to-metal (PFM) crown','All-ceramic/porcelain crown','Zirconia crown','E-max (lithium disilicate) crown','Stainless steel crown (pediatric)','3/4 crown','Temporary/provisional crown','Crown lengthening (pre-prosthetic)','Fixed partial denture – 3 unit','Fixed partial denture – multiple units','Maryland bridge (resin-bonded)','Cantilever bridge','Implant-supported crown','Implant-supported bridge','Crown recementation','Crown repair'] },
+  { id:'endodontics', icon:'🫀', name:'Endodontics (Root Canal)', items:['Root canal – anterior tooth','Root canal – premolar','Root canal – molar','Pulp capping (direct)','Pulp capping (indirect)','Pulpotomy','Pulpectomy','Root canal retreatment','Apicoectomy','Apexification','Apexogenesis','Internal bleaching (walking bleach)','Root perforation repair (MTA)','Hemisection','Root amputation','Bicuspidization','Intentional replantation','Endodontic microsurgery'] },
+  { id:'periodontics', icon:'🔬', name:'Periodontics', items:['Scaling (supragingival)','Scaling and root planing (SRP)','Full mouth debridement','Gingival irrigation','Localized antibiotic delivery (Arestin)','Gingivectomy','Gingivoplasty','Gingival flap surgery','Modified Widman flap','Osseous surgery','Bone grafting (periodontal)','Guided tissue regeneration (GTR)','Guided bone regeneration (GBR)','Membrane placement','Frenectomy (labial/lingual)','Free gingival graft','Connective tissue graft','Pedicle graft','Coronally advanced flap','Lateral sliding flap','Papilla reconstruction','Crown lengthening (surgical)','Laser periodontal therapy (LANAP)','PRF therapy','Sinus lift (lateral window)','Sinus lift (crestal/osteotome)','Periodontal maintenance'] },
+  { id:'oral_surgery', icon:'🔪', name:'Oral Surgery & Extractions', items:['Simple extraction','Surgical extraction','Impacted tooth – soft tissue','Impacted tooth – partial bony','Impacted tooth – full bony','Wisdom tooth extraction','Root tip removal','Alveoloplasty','Alveolar ridge preservation (socket grafting)','Torus removal','Exostosis removal','Biopsy (incisional)','Biopsy (excisional)','Operculectomy','Abscess drainage (intraoral)','Abscess drainage (extraoral)','Tooth reimplantation/replantation','Surgical exposure of impacted tooth','Sequestrectomy','Removal of foreign body','Frenectomy (surgical)','Cyst enucleation','Cyst marsupialization','Treatment of dry socket','Suture placement and removal','Hemostasis/hemorrhage control','Orofacial trauma management','Jaw fracture management'] },
+  { id:'implantology', icon:'🔩', name:'Implantology', items:['Pre-implant assessment and planning','CBCT-guided implant planning','Implant placement (single tooth)','Implant placement (multiple teeth)','Immediate implant placement','Immediate loading implant','Mini implant placement','Zygomatic implant placement','Bone grafting (implant site)','Block bone graft','Particulate bone graft','GBR membrane placement','Ridge splitting/expansion','Distraction osteogenesis','Implant uncovering (second stage)','Healing abutment placement','Implant-supported single crown','Implant-supported fixed bridge','Implant-supported overdenture','All-on-4','All-on-6','Implant maintenance/cleaning','Implant removal/explantation','Peri-implantitis treatment'] },
+  { id:'cosmetic', icon:'😁', name:'Cosmetic Dentistry', items:['Teeth whitening (in-office)','Teeth whitening (take-home tray)','Microabrasion (enamel)','Direct composite veneers','Porcelain veneers (indirect)','Lumineers (ultra-thin veneers)','Composite bonding','Digital smile design (DSD)','Gum contouring/reshaping','Tooth reshaping/recontouring','Diastema closure','Full mouth rehabilitation','Crown and bridge aesthetics','Pink porcelain/gum veneers'] },
+  { id:'removable', icon:'🟣', name:'Removable Prosthodontics', items:['Complete denture (full)','Partial denture – acrylic','Partial denture – cast metal','Flexible partial denture (Valplast)','Immediate denture','Overdenture (tooth-supported)','Implant-retained overdenture','Denture reline (chairside)','Denture reline (laboratory)','Denture rebase','Denture repair','Denture tooth replacement','Denture duplication','Occlusal adjustment of dentures','Denture adhesive counseling'] },
+  { id:'orthodontics', icon:'🦷', name:'Orthodontics', items:['Orthodontic assessment and planning','Cephalometric analysis','Traditional metal braces','Ceramic braces','Lingual braces','Self-ligating braces','Clear aligner therapy (Invisalign)','Fixed retainer','Hawley retainer','Clear/Essix retainer','Palatal expander (RPE/RME)','Functional appliances (Twin Block)','Headgear application','Space maintainer','Orthodontic separators','Band cementation','Bracket bonding','Archwire placement/adjustment','Interproximal reduction (IPR)','TADs/mini-screws','Surgical orthodontics coordination','Debonding and finishing','Post-orthodontic retention management'] },
+  { id:'pediatric', icon:'👶', name:'Pediatric Dentistry', items:['Infant oral health exam','Child comprehensive exam','Behavior management techniques','Nitrous oxide sedation (pediatric)','Stainless steel crown – primary tooth','Pulpotomy – primary tooth','Pulpectomy – primary tooth','Extraction – primary tooth','Space maintainer (band and loop)','Distal shoe appliance','Habit-breaking appliance','Fluoride therapy (pediatric)','Sealants (pediatric)','Trauma management (primary teeth)','Trauma management (permanent teeth – pediatric)','Eruption guidance appliance','Child sedation management'] },
+  { id:'sedation', icon:'💤', name:'Sedation & Anesthesia', items:['Local anesthesia (infiltration)','Local anesthesia (nerve block)','Intraligamentary injection','Intrapulpal injection','Intraosseous injection','Nitrous oxide (N2O) sedation','Oral conscious sedation','IV sedation (moderate)','Deep sedation / General anesthesia','Computer-controlled anesthesia (Wand/STA)'] },
+  { id:'oral_medicine', icon:'🗣️', name:'Oral Medicine & Special Care', items:['Diagnosis of oral ulcers/lesions','Oral candidiasis treatment','Herpes labialis management','Burning mouth syndrome management','Xerostomia (dry mouth) management','Salivary gland disorders management','Oral manifestations of systemic disease','TMD management','Occlusal splint (stabilization)','Anterior repositioning splint','Orofacial pain diagnosis','Special needs patient management','Medically compromised patient management','Oncology patient dental management','BRONJ management'] },
+  { id:'digital', icon:'💻', name:'Digital Dentistry', items:['CAD/CAM crown milling (CEREC)','Digital impressions (iTero/3Shape)','3D printing (models, guides, splints)','Digital smile design (DSD software)','Computer-guided implant surgery','Laser therapy (soft tissue – diode)','Laser therapy (hard tissue – Er:YAG)','Photobiomodulation (LLLT)','CBCT interpretation','Digital X-ray (RVG sensor)','AI-assisted diagnosis tools','Intraoral camera documentation'] },
+  { id:'emergency', icon:'🏥', name:'Emergency Dentistry', items:['Dental emergency management (acute pain)','Avulsion management','Tooth fracture management','Luxation injury management','Dental abscess management','Trismus management','Post-op complication management','Orofacial cellulitis management'] },
+];
+
+const COMP_CATS = [
+  { id:'c_diagnostic', icon:'🔍', name:'Diagnostic & Radiographic', items:['Radiation exposure errors (wrong dose/area)','Film/sensor positioning trauma to soft tissue','Gag reflex triggering during intraoral X-rays','Misdiagnosis from poor image quality','Missed lesions on panoramic view','CBCT artifacts causing misinterpretation','Allergic reaction to impression materials','Impression tray trauma to mucosa','Broken impression tray in mouth','Aspiration/ingestion of impression material'] },
+  { id:'c_preventive', icon:'🛡️', name:'Preventive / Cleaning', items:['Gingival laceration from scaler','Enamel surface damage from overzealous scaling','Hypersensitivity after scaling and polishing','Fluoride ingestion/toxicity (especially in children)','Allergic reaction to fluoride varnish','Sealant failure or debonding','Air emphysema from prophylaxis air tools','Bacteremia in high-risk cardiac patients'] },
+  { id:'c_restorative', icon:'🔧', name:'Restorative / Fillings', items:['Pulp exposure during cavity preparation','Thermal injury to pulp (overheating from drill)','Postoperative sensitivity','High bite / premature occlusal contact','Secondary caries under restoration','Restoration fracture or debonding','Mercury toxicity concerns (amalgam)','Soft tissue injury from matrix band','Crack propagation in tooth from wedging','Galvanic reaction (mixed metals)','Incomplete caries removal','Composite shrinkage causing marginal gaps','Damage to adjacent tooth during preparation','Allergic reaction to bonding agents','Air inclusion in composite (voids)'] },
+  { id:'c_prosthodontics', icon:'👑', name:'Crowns & Bridges', items:['Pulp damage from over-preparation','Temporary crown dislodgement','Aspiration of temporary crown','Cementation failure (crown falling off)','Open/closed margins causing decay','Gingival inflammation from ill-fitting crown','Occlusal discrepancy causing TMJ pain','Cracked abutment tooth under crown','Porcelain fracture/chipping','Perforation during post-space preparation','Bridge pontic causing food trap','Nerve damage from impression taking','Allergic reaction to cement','Crown aspiration/ingestion'] },
+  { id:'c_endodontics', icon:'🫀', name:'Endodontics (Root Canal)', items:['Instrument separation (broken file in canal)','Ledge formation in canal','Canal perforation (furcation/lateral/strip)','Apical perforation','Sodium hypochlorite accident (NaOCl extrusion)','Overfilling (extrusion beyond apex)','Underfilling (incomplete obturation)','Missed canal (especially MB2 in molars)','Vertical root fracture','Post-treatment pain and flare-up','Sinus tract persistence','Irrigant aspiration','Bleaching agent cervical resorption','Emphysema from pressurized irrigation','Crown fracture during access','Nerve paresthesia (inferior alveolar nerve)','Flare-up between appointments','Failure requiring retreatment or surgery','Air emphysema during instrumentation'] },
+  { id:'c_periodontics', icon:'🔬', name:'Periodontics', items:['Excessive bleeding during SRP','Root sensitivity after deep cleaning','Gingival recession post-treatment','Incomplete calculus removal','Root gouging/damage from instruments','Graft failure (necrosis)','Membrane exposure post-GBR','Infection at surgical site','Flap necrosis','Nerve damage (mental/lingual nerve)','Swelling and hematoma formation','Failure to achieve pocket reduction','Black triangles (open embrasures after treatment)','Relapse of periodontal disease','Pain/sensitivity after laser therapy','Tissue burn from laser','Sinus communication during bone graft','Prolonged bleeding after gingivectomy'] },
+  { id:'c_oral_surgery', icon:'🔪', name:'Oral Surgery / Extractions', items:['Dry socket (alveolar osteitis)','Excessive hemorrhage / uncontrolled bleeding','Nerve damage (inferior alveolar, lingual, mental)','Paresthesia / numbness / altered sensation','Root fracture / retained root tip','Displacement of root into maxillary sinus','Displacement of root into soft tissue spaces','Oroantral communication / fistula','Jaw fracture during extraction','Adjacent tooth damage','Soft tissue laceration','Infection / post-extraction abscess','Bone sequestrum formation','Aspiration or swallowing of tooth fragments','Subcutaneous emphysema','Hematoma formation','Trismus (limited mouth opening post-op)','Broken instrument tip in tissue','Wrong tooth extraction','TMJ injury from prolonged mouth opening','Ecchymosis (bruising)','Buccal fat pad herniation','Osteomyelitis','Ludwig\'s angina (spread of infection)','Pathological fracture (pre-existing bone disease)'] },
+  { id:'c_implantology', icon:'🔩', name:'Implantology', items:['Implant failure (primary/secondary)','Infection / peri-implantitis','Nerve injury (inferior alveolar nerve)','Sinus perforation / sinus membrane tear','Excessive bleeding during placement','Implant malpositioning','Bone dehiscence around implant','Membrane exposure post-GBR','Implant fracture','Screw loosening or fracture','Prosthetic component aspiration','Crown debonding on implant','Osseointegration failure','Overheating of bone (poor cooling)','Cortical plate perforation','Adjacent tooth root damage','Implant displacement into sinus','Air emphysema','Esthetic failure (poor emergence profile)','Soft tissue recession around implant','Bite problems / occlusal overload','Mandibular canal perforation','Infection after sinus lift','Sinus lift membrane perforation'] },
+  { id:'c_cosmetic', icon:'😁', name:'Cosmetic Dentistry', items:['Sensitivity after whitening','Chemical burn to gingiva from bleaching agent','Uneven whitening results','Veneer debonding','Veneer fracture/chipping','Irreversible tooth structure removal for veneers','Color mismatch (shade selection error)','Composite bonding discoloration over time','Gum contouring over-reduction','Asymmetric smile results','Pulp damage from veneer preparation','Rebound discoloration after whitening','Patient dissatisfaction with aesthetic outcome'] },
+  { id:'c_removable', icon:'🟣', name:'Removable Prosthodontics', items:['Sore spots / mucosal ulceration','Poor retention / frequent dislodgement','Gagging from ill-fitting denture','Denture stomatitis (fungal infection)','Bone resorption under denture over time','Broken denture base','Tooth fracture on denture','TMJ problems from wrong vertical dimension','Angular cheilitis','Difficulty chewing / speaking','Denture aspiration (especially in elderly)','Allergic reaction to acrylic resin','Swallowing of small prosthetic components'] },
+  { id:'c_orthodontics', icon:'🦷', name:'Orthodontics', items:['Root resorption (apical)','Enamel decalcification / white spot lesions','Bracket debonding','Archwire poking soft tissue','Bracket aspiration','Relapse after treatment','TMJ symptoms during treatment','Gingival hyperplasia under braces','Black triangles after alignment','Mini-screw (TAD) failure','Incorrect tooth movement','Soft tissue impingement from appliance','Palatal expander causing ulceration','Periodontal bone loss during treatment','Unwanted tooth tipping vs. bodily movement','Aligner non-compliance leading to poor outcome','Wire fracture'] },
+  { id:'c_pediatric', icon:'👶', name:'Pediatric Dentistry', items:['Behavior management failure / child trauma','Local anesthetic toxicity (dose miscalculation)','Aspiration of small instruments/materials','Premature loss of primary teeth affecting space','SSC impingement on gingiva','Pulpotomy failure in primary tooth','Damage to permanent tooth bud during extraction','Overuse of nitrous oxide','Soft tissue bite after anesthesia (self-inflicted)','Fear/phobia development (lifelong dental anxiety)','Fluorosis from excess fluoride','Space maintainer loosening and aspiration'] },
+  { id:'c_sedation', icon:'💤', name:'Anesthesia & Sedation', items:['Failed/incomplete anesthesia','Intravascular injection of local anesthetic','Systemic toxicity (LAST – lidocaine toxicity)','Allergic reaction / anaphylaxis','Hematoma from needle','Needle breakage in tissue','Transient facial nerve paralysis (parotid injection)','Trismus after inferior alveolar nerve block','Prolonged paresthesia','Vasovagal syncope (fainting)','Respiratory depression (IV sedation)','Laryngospasm','Aspiration under sedation','Overdose of oral sedative','Hypoxia during deep sedation','Cardiovascular collapse','Infection at injection site','Diplopia / transient vision disturbance'] },
+  { id:'c_oral_medicine', icon:'🗣️', name:'Oral Medicine / TMJ', items:['Misdiagnosis of oral lesions (benign vs. malignant)','Delayed biopsy leading to late cancer diagnosis','Splint causing unintended tooth movement','Occlusal splint worsening TMJ if wrong type','Drug interactions with prescribed oral medications','Medication-related osteonecrosis of jaw (MRONJ)','Steroid-induced complications in immunocompromised patients','Masking symptoms of serious systemic disease'] },
+  { id:'c_digital', icon:'💻', name:'Digital Dentistry / Technology', items:['Scanner inaccuracy causing ill-fitting restorations','Milled restoration fracture (material defect)','3D printed surgical guide misfitting','Laser tissue damage from wrong settings','Thermal injury from CAD/CAM milling heat','Software errors in implant planning','Radiation dose errors in CBCT','Digital impression failure in deep subgingival areas'] },
+  { id:'c_emergency', icon:'🏥', name:'Medical Emergencies in the Dental Chair', items:['Vasovagal syncope (most common)','Anaphylaxis / severe allergic reaction','Angina / myocardial infarction','Stroke / cerebrovascular accident','Hypoglycemia (diabetic patient)','Hypertensive crisis','Asthma attack / bronchospasm','Epileptic seizure','Adrenal crisis','Aspiration of foreign object','Airway obstruction','Respiratory arrest','Cardiac arrest','Hyperthyroid storm','Drug overdose reaction'] },
+];
+
+// ════════════════════════════════════════
+// STATE (loaded from storage on init)
+// ════════════════════════════════════════
+let state = {
+  procSelected: {},   // key: item, val: true
+  procMastered: {},
+  compSelected: {},
+  compKnown: {},
+};
+
+let procFilter = 'all';
+let compFilter = 'all';
+
+// ════════════════════════════════════════
+// STORAGE (window.storage API)
+// ════════════════════════════════════════
+async function saveState() {
+  try {
+    await window.storage.set('dentalMasteryState', JSON.stringify(state));
+    const ind = document.getElementById('saveIndicator');
+    ind.classList.add('show');
+    setTimeout(() => ind.classList.remove('show'), 1500);
+  } catch(e) { console.warn('Storage save failed', e); }
+}
+
+async function loadState() {
+  try {
+    const result = await window.storage.get('dentalMasteryState');
+    if (result && result.value) {
+      const saved = JSON.parse(result.value);
+      state = { ...state, ...saved };
+    }
+  } catch(e) { console.warn('Storage load failed or empty', e); }
+  if (!state.notes) state.notes = {};
+  renderAll();
+}
+
+// ════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════
+let currentTab = 'procedures';
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-tab')[['procedures','complications','dashboard'].indexOf(tab)].classList.add('active');
+  if (tab === 'dashboard') renderDashboard();
+}
+
+// ════════════════════════════════════════
+// PROCEDURES
+// ════════════════════════════════════════
+function filterProc(id, btn) {
+  procFilter = id;
+  document.querySelectorAll('#p-toolbar .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderProc();
+}
+
+function renderProc() {
+  const search = document.getElementById('p-search').value.toLowerCase();
+  const cats = procFilter === 'all' ? PROC_CATS : PROC_CATS.filter(c => c.id === procFilter);
+  let html = '';
+  for (const cat of cats) {
+    const items = cat.items.filter(i => !search || i.toLowerCase().includes(search));
+    if (!items.length) continue;
+    const selCount = items.filter(i => state.procSelected[i]).length;
+    const mastCount = items.filter(i => state.procMastered[i]).length;
+    html += `
+      <div class="cat-block">
+        <div class="cat-header">
+          <span style="font-size:20px">${cat.icon}</span>
+          <span class="cat-title">${cat.name}</span>
+          <span class="cat-badge">${items.length} procedures</span>
+          <button class="select-all-lnk" onclick="procSelectAll('${cat.id}')">
+            ${selCount === items.length ? 'Deselect all' : 'Select all'}
+          </button>
+          <span class="cat-progress">${mastCount}/${selCount} mastered</span>
+        </div>
+        <div class="item-grid">
+          ${items.map(item => {
+            const sel = !!state.procSelected[item];
+            const mast = !!state.procMastered[item];
+            const pid = 'proc_' + btoa(encodeURIComponent(item)).replace(/[^a-zA-Z0-9]/g,'').slice(0,16);
+            const pnk = noteKey('proc', item);
+            const pnote = state.notes && state.notes[pnk] ? state.notes[pnk] : '';
+            return `<div id="${pid}" class="item-row ${sel?'selected':''} ${mast?'mastered':''}" onclick="toggleProc(${JSON.stringify(item)}, event)">
+              <div class="cb ${mast ? 'mastered-cb' : sel ? 'checked' : ''}">${mast ? '★' : sel ? '✓' : ''}</div>
+              <div style="flex:1;min-width:0">
+                <span class="item-name ${mast?'strike':''}">${item}</span>
+                ${pnote ? `<div class="note-preview">📝 ${pnote}</div>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                ${sel ? `<span data-masterbtn="1" style="font-size:10px;color:var(--teal);cursor:pointer;white-space:nowrap" onclick="event.stopPropagation();toggleMastered(${JSON.stringify(item)})">${mast?'↩ Unmaster':'Mark mastered'}</span>` : ''}
+                <span style="font-size:14px;cursor:pointer;opacity:0.5" title="Notes & Links" onclick="event.stopPropagation();openDetail('proc',${JSON.stringify(item)})">📝</span>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+  document.getElementById('p-content').innerHTML = html || '<div class="no-results">No procedures found.</div>';
+  updateProcStats();
+}
+
+function toggleProc(item, e) {
+  // Don't fire if the "Mark mastered" button was clicked
+  if (e && e.target && e.target.tagName === 'SPAN' && e.target.dataset.masterbtn) return;
+  if (state.procSelected[item]) {
+    delete state.procSelected[item];
+    delete state.procMastered[item];
+  } else {
+    state.procSelected[item] = true;
+  }
+  saveState();
+  updateProcItemDOM(item);
+  updateProcStats();
+}
+
+function toggleMastered(item) {
+  if (state.procMastered[item]) delete state.procMastered[item];
+  else { state.procMastered[item] = true; state.procSelected[item] = true; }
+  saveState();
+  updateProcItemDOM(item);
+  updateProcStats();
+  showToast(state.procMastered[item] ? '★ Marked as mastered' : 'Removed from mastered');
+}
+
+function updateProcItemDOM(item) {
+  const key = 'proc_' + btoa(encodeURIComponent(item)).replace(/[^a-zA-Z0-9]/g,'').slice(0,16);
+  const row = document.getElementById(key);
+  if (!row) { renderProc(); return; }
+  const sel = !!state.procSelected[item];
+  const mast = !!state.procMastered[item];
+  row.className = `item-row ${sel?'selected':''} ${mast?'mastered':''}`;
+  const cb = row.querySelector('.cb');
+  cb.className = `cb ${mast?'mastered-cb':sel?'checked':''}`;
+  cb.textContent = mast ? '★' : sel ? '✓' : '';
+  const nameEl = row.querySelector('.item-name');
+  nameEl.className = `item-name ${mast?'strike':''}`;
+  // find actions div (last child div)
+  let actDiv = row.querySelector('div:last-child');
+  if (!actDiv || !actDiv.style.display) { renderProc(); return; }
+  let mastBtn = actDiv.querySelector('[data-masterbtn]');
+  if (sel) {
+    if (!mastBtn) {
+      mastBtn = document.createElement('span');
+      mastBtn.dataset.masterbtn = '1';
+      mastBtn.style.cssText = 'font-size:10px;color:var(--teal);cursor:pointer;white-space:nowrap';
+      mastBtn.onclick = (e) => { e.stopPropagation(); toggleMastered(item); };
+      actDiv.insertBefore(mastBtn, actDiv.firstChild);
+    }
+    mastBtn.textContent = mast ? '↩ Unmaster' : 'Mark mastered';
+  } else {
+    if (mastBtn) mastBtn.remove();
+  }
+}
+
+function procSelectAll(catId) {
+  const cat = PROC_CATS.find(c => c.id === catId);
+  const search = document.getElementById('p-search').value.toLowerCase();
+  const items = cat.items.filter(i => !search || i.toLowerCase().includes(search));
+  const allSel = items.every(i => state.procSelected[i]);
+  items.forEach(i => { if (allSel) { delete state.procSelected[i]; delete state.procMastered[i]; } else state.procSelected[i] = true; });
+  saveState(); renderProc();
+}
+
+function updateProcStats() {
+  const sel = Object.keys(state.procSelected).length;
+  const mast = Object.keys(state.procMastered).length;
+  document.getElementById('p-stat-selected').textContent = sel;
+  document.getElementById('p-stat-mastered').textContent = mast;
+  document.getElementById('p-bottom-info').innerHTML = sel === 0
+    ? 'Select procedures to track your journey'
+    : `<strong>${sel}</strong> selected · <strong>${mast}</strong> mastered`;
+}
+
+// ════════════════════════════════════════
+// COMPLICATIONS
+// ════════════════════════════════════════
+function filterComp(id, btn) {
+  compFilter = id;
+  document.querySelectorAll('#c-toolbar .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderComp();
+}
+
+function renderComp() {
+  const search = document.getElementById('c-search').value.toLowerCase();
+  const cats = compFilter === 'all' ? COMP_CATS : COMP_CATS.filter(c => c.id === compFilter);
+  let html = '';
+  for (const cat of cats) {
+    const items = cat.items.filter(i => !search || i.toLowerCase().includes(search));
+    if (!items.length) continue;
+    const selCount = items.filter(i => state.compSelected[i]).length;
+    const knownCount = items.filter(i => state.compKnown[i]).length;
+    html += `
+      <div class="cat-block">
+        <div class="cat-header">
+          <span style="font-size:20px">${cat.icon}</span>
+          <span class="cat-title">${cat.name}</span>
+          <span class="cat-badge">${items.length} complications</span>
+          <button class="select-all-lnk" onclick="compSelectAll('${cat.id}')" style="color:var(--red)">
+            ${selCount === items.length ? 'Deselect all' : 'Select all'}
+          </button>
+          <span class="cat-progress" style="color:var(--red)">${knownCount}/${selCount} known</span>
+        </div>
+        <div class="item-grid">
+          ${items.map(item => {
+            const sel = !!state.compSelected[item];
+            const known = !!state.compKnown[item];
+            const cid = 'comp_' + btoa(encodeURIComponent(item)).replace(/[^a-zA-Z0-9]/g,'').slice(0,16);
+            const cnk = noteKey('comp', item);
+            const cnote = state.notes && state.notes[cnk] ? state.notes[cnk] : '';
+            return `<div id="${cid}" class="item-row ${sel?'comp-selected':''} ${known?'comp-known':''}" onclick="toggleComp(${JSON.stringify(item)}, event)">
+              <div class="cb ${known ? 'comp-known-cb' : sel ? 'comp-checked' : ''}">${known ? '✓' : sel ? '!' : ''}</div>
+              <div style="flex:1;min-width:0">
+                <span class="item-name ${known?'strike':''}">${item}</span>
+                ${cnote ? `<div class="note-preview">📝 ${cnote}</div>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                ${sel ? `<span data-knownbtn="1" style="font-size:10px;color:var(--red);cursor:pointer;white-space:nowrap" onclick="event.stopPropagation();toggleKnown(${JSON.stringify(item)})">${known?'↩ Unmark':'Mark known'}</span>` : ''}
+                <span style="font-size:14px;cursor:pointer;opacity:0.5" title="Notes & Links" onclick="event.stopPropagation();openDetail('comp',${JSON.stringify(item)})">📝</span>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+  document.getElementById('c-content').innerHTML = html || '<div class="no-results">No complications found.</div>';
+  updateCompStats();
+}
+
+function toggleComp(item, e) {
+  if (e && e.target && e.target.dataset.knownbtn) return;
+  if (state.compSelected[item]) { delete state.compSelected[item]; delete state.compKnown[item]; }
+  else state.compSelected[item] = true;
+  saveState();
+  updateCompItemDOM(item);
+  updateCompStats();
+}
+
+function toggleKnown(item) {
+  if (state.compKnown[item]) delete state.compKnown[item];
+  else { state.compKnown[item] = true; state.compSelected[item] = true; }
+  saveState();
+  updateCompItemDOM(item);
+  updateCompStats();
+  showToast(state.compKnown[item] ? '✓ Marked as known' : 'Removed from known');
+}
+
+function updateCompItemDOM(item) {
+  const key = 'comp_' + btoa(encodeURIComponent(item)).replace(/[^a-zA-Z0-9]/g,'').slice(0,16);
+  const row = document.getElementById(key);
+  if (!row) { renderComp(); return; }
+  const sel = !!state.compSelected[item];
+  const known = !!state.compKnown[item];
+  row.className = `item-row ${sel?'comp-selected':''} ${known?'comp-known':''}`;
+  const cb = row.querySelector('.cb');
+  cb.className = `cb ${known?'comp-known-cb':sel?'comp-checked':''}`;
+  cb.textContent = known ? '✓' : sel ? '!' : '';
+  const nameEl = row.querySelector('.item-name');
+  nameEl.className = `item-name ${known?'strike':''}`;
+  let actDiv = row.querySelector('div:last-child');
+  if (!actDiv || !actDiv.style.display) { renderComp(); return; }
+  let knownBtn = actDiv.querySelector('[data-knownbtn]');
+  if (sel) {
+    if (!knownBtn) {
+      knownBtn = document.createElement('span');
+      knownBtn.dataset.knownbtn = '1';
+      knownBtn.style.cssText = 'font-size:10px;color:var(--red);cursor:pointer;white-space:nowrap';
+      knownBtn.onclick = (e) => { e.stopPropagation(); toggleKnown(item); };
+      actDiv.insertBefore(knownBtn, actDiv.firstChild);
+    }
+    knownBtn.textContent = known ? '↩ Unmark' : 'Mark known';
+  } else {
+    if (knownBtn) knownBtn.remove();
+  }
+}
+
+function compSelectAll(catId) {
+  const cat = COMP_CATS.find(c => c.id === catId);
+  const search = document.getElementById('c-search').value.toLowerCase();
+  const items = cat.items.filter(i => !search || i.toLowerCase().includes(search));
+  const allSel = items.every(i => state.compSelected[i]);
+  items.forEach(i => { if (allSel) { delete state.compSelected[i]; delete state.compKnown[i]; } else state.compSelected[i] = true; });
+  saveState(); renderComp();
+}
+
+function updateCompStats() {
+  const sel = Object.keys(state.compSelected).length;
+  const known = Object.keys(state.compKnown).length;
+  document.getElementById('c-stat-selected').textContent = sel;
+  document.getElementById('c-stat-known').textContent = known;
+  document.getElementById('c-bottom-info').innerHTML = sel === 0
+    ? 'Select complications to study'
+    : `<strong>${sel}</strong> studying · <strong>${known}</strong> known`;
+}
+
+// ════════════════════════════════════════
+// DASHBOARD — UPGRADED
+// ════════════════════════════════════════
+let showAllProc = false;
+let showAllComp = false;
+
+function barColor(pct) {
+  if (pct === 100) return '#059669';
+  if (pct >= 60)  return '#0D7C66';
+  if (pct >= 30)  return '#C9A84C';
+  return '#C0392B';
+}
+
+function renderDashboard() {
+  showAllProc = false;
+  showAllComp = false;
+
+  const pSel  = Object.keys(state.procSelected).length;
+  const pMast = Object.keys(state.procMastered).length;
+  const cSel  = Object.keys(state.compSelected).length;
+  const cKnown= Object.keys(state.compKnown).length;
+  const totalProc = PROC_CATS.reduce((s,c)=>s+c.items.length,0);
+  const totalComp = COMP_CATS.reduce((s,c)=>s+c.items.length,0);
+
+  // Overall mastery score (weighted: procedures 60%, complications 40%)
+  const procScore = pSel  ? Math.round(pMast/pSel*100)  : 0;
+  const compScore = cSel  ? Math.round(cKnown/cSel*100) : 0;
+  const hasData   = pSel > 0 || cSel > 0;
+  const overallScore = hasData
+    ? (pSel && cSel ? Math.round(procScore*0.6 + compScore*0.4)
+      : pSel ? procScore : compScore)
+    : 0;
+
+  // SVG ring
+  const R = 36, C = 45, circ = 2*Math.PI*R;
+  const offset = circ - (overallScore/100)*circ;
+  const ringColor = barColor(overallScore);
+
+  // Score label
+  const scoreLabel = overallScore === 0 ? 'Getting started'
+    : overallScore < 25  ? 'Foundation building'
+    : overallScore < 50  ? 'Developing skills'
+    : overallScore < 75  ? 'Advancing fast'
+    : overallScore < 100 ? 'Near mastery'
+    : 'Full mastery! 🏆';
+
+  // Category data
+  const catRows = PROC_CATS.map(cat => {
+    const sel  = cat.items.filter(i=>state.procSelected[i]).length;
+    const mast = cat.items.filter(i=>state.procMastered[i]).length;
+    const pct  = sel ? Math.round(mast/sel*100) : 0;
+    return {icon:cat.icon, name:cat.name, id:cat.id, sel, mast, pct, done:sel>0&&mast===sel};
+  }).filter(r=>r.sel>0);
+
+  const compRows = COMP_CATS.map(cat => {
+    const sel   = cat.items.filter(i=>state.compSelected[i]).length;
+    const known = cat.items.filter(i=>state.compKnown[i]).length;
+    const pct   = sel ? Math.round(known/sel*100) : 0;
+    return {icon:cat.icon, name:cat.name, id:cat.id, sel, known, pct, done:sel>0&&known===sel};
+  }).filter(r=>r.sel>0);
+
+  // Completed categories
+  const completedProc = catRows.filter(r=>r.done);
+  const completedComp = compRows.filter(r=>r.done);
+
+  // Needs attention — selected but 0% mastered
+  const attentionProc = catRows.filter(r=>r.pct===0 && r.sel>0).slice(0,5);
+  const attentionComp = compRows.filter(r=>r.pct===0 && r.sel>0).slice(0,5);
+
+  // All selected procedures list
+  const allSelProc = PROC_CATS.flatMap(cat=>
+    cat.items.filter(i=>state.procSelected[i]).map(i=>({
+      item:i, cat:cat.name, mastered:!!state.procMastered[i]
+    }))
+  );
+  const allSelComp = COMP_CATS.flatMap(cat=>
+    cat.items.filter(i=>state.compSelected[i]).map(i=>({
+      item:i, cat:cat.name, known:!!state.compKnown[i]
+    }))
+  );
+
+  const PREVIEW = 5;
+
+  document.getElementById('dashboard-content').innerHTML = `
+
+    <!-- ① MASTERY SCORE HERO -->
+    <div class="dash-hero">
+      <div class="dash-hero-label">— YOUR MASTERY COMMAND CENTER</div>
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle class="score-ring-track" cx="${C}" cy="${C}" r="${R}"/>
+            <circle class="score-ring-fill"
+              cx="${C}" cy="${C}" r="${R}"
+              stroke="${ringColor}"
+              stroke-dasharray="${circ}"
+              stroke-dashoffset="${offset}"/>
+          </svg>
+          <div class="score-ring-text">
+            <div class="score-pct">${overallScore}%</div>
+            <div class="score-lbl">SCORE</div>
+          </div>
+        </div>
+        <div class="score-info">
+          <div class="score-info-title">${scoreLabel}</div>
+          <div class="score-info-sub">
+            ${pSel} procedures selected<br>
+            ${cSel} complications tracked
+          </div>
+        </div>
+      </div>
+      <div class="dash-mini-stats">
+        <div class="dash-mini">
+          <div class="dash-mini-num" style="color:#A8D9CF">${pMast}</div>
+          <div class="dash-mini-lbl">Mastered</div>
+        </div>
+        <div class="dash-mini">
+          <div class="dash-mini-num" style="color:#A8D9CF">${pSel-pMast}</div>
+          <div class="dash-mini-lbl">In Progress</div>
+        </div>
+        <div class="dash-mini">
+          <div class="dash-mini-num" style="color:#fca5a5">${cKnown}</div>
+          <div class="dash-mini-lbl">Comp. Known</div>
+        </div>
+        <div class="dash-mini">
+          <div class="dash-mini-num" style="color:#fca5a5">${cSel-cKnown}</div>
+          <div class="dash-mini-lbl">Studying</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ② COMPLETED CATEGORIES -->
+    ${(completedProc.length||completedComp.length) ? `
+    <div class="dash-section" style="padding-top:20px">
+      <div class="dash-sec-title"><span>🏆</span> Completed Categories</div>
+      <div class="completed-grid">
+        ${completedProc.map(r=>`
+          <div class="completed-card">
+            <div class="completed-card-icon">${r.icon}</div>
+            <div class="completed-card-name">${r.name}</div>
+            <div class="completed-card-badge">✓ ${r.mast} procedures</div>
+          </div>`).join('')}
+        ${completedComp.map(r=>`
+          <div class="completed-card" style="background:linear-gradient(135deg,#fde8e8,#fca5a5);border-color:#f87171">
+            <div class="completed-card-icon">${r.icon}</div>
+            <div class="completed-card-name">${r.name}</div>
+            <div class="completed-card-badge" style="color:#b91c1c">✓ ${r.known} complications</div>
+          </div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    <!-- ③ NEEDS ATTENTION -->
+    ${(attentionProc.length||attentionComp.length) ? `
+    <div class="dash-section" style="padding-top:20px">
+      <div class="dash-sec-title"><span>⚠️</span> Needs Attention</div>
+      ${attentionProc.map(r=>`
+        <div class="attention-item" onclick="switchTab('procedures')">
+          <div class="attention-dot"></div>
+          <span class="attention-name">${r.icon} ${r.name}</span>
+          <span class="attention-tag">${r.sel} selected · 0 mastered</span>
+        </div>`).join('')}
+      ${attentionComp.map(r=>`
+        <div class="attention-item" style="border-left-color:#C9A84C;border-color:#fde68a" onclick="switchTab('complications')">
+          <div class="attention-dot" style="background:#C9A84C"></div>
+          <span class="attention-name">${r.icon} ${r.name}</span>
+          <span class="attention-tag">${r.sel} studying · 0 known</span>
+        </div>`).join('')}
+    </div>` : ''}
+
+    <!-- ④ PROCEDURE PROGRESS BY CATEGORY -->
+    ${catRows.length ? `
+    <div class="dash-section" style="padding-top:20px">
+      <div class="dash-sec-title"><span>📋</span> Procedure Progress</div>
+      ${catRows.map(r => {
+        const bc = barColor(r.pct);
+        return `<div class="ecat-row" onclick="switchTab('procedures')">
+          <div class="ecat-top">
+            <span class="ecat-icon">${r.icon}</span>
+            <span class="ecat-name">${r.name}</span>
+            <span class="ecat-pct" style="color:${bc}">${r.pct}%</span>
+          </div>
+          <div class="ecat-bar-bg">
+            <div class="ecat-bar-fill" style="width:${r.pct}%;background:${bc}"></div>
+          </div>
+          <div class="ecat-meta">
+            <span>${r.mast} mastered</span>
+            <span>${r.sel - r.mast} remaining</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>` : `<div class="empty-dash" style="padding-top:24px"><div class="empty-dash-icon">📋</div><p>No procedures selected yet.<br>Go to the Procedures tab to start.</p></div>`}
+
+    <!-- ④b COMPLICATION PROGRESS BY CATEGORY -->
+    ${compRows.length ? `
+    <div class="dash-section" style="padding-top:20px">
+      <div class="dash-sec-title"><span>⚠️</span> Complication Progress</div>
+      ${compRows.map(r => {
+        const bc = barColor(r.pct);
+        return `<div class="ecat-row" onclick="switchTab('complications')">
+          <div class="ecat-top">
+            <span class="ecat-icon">${r.icon}</span>
+            <span class="ecat-name">${r.name}</span>
+            <span class="ecat-pct" style="color:${bc}">${r.pct}%</span>
+          </div>
+          <div class="ecat-bar-bg">
+            <div class="ecat-bar-fill" style="width:${r.pct}%;background:${bc}"></div>
+          </div>
+          <div class="ecat-meta">
+            <span>${r.known} known</span>
+            <span>${r.sel - r.known} remaining</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>` : ''}
+
+    <!-- ⑤ FULL SELECTED PROCEDURES LIST -->
+    ${allSelProc.length ? `
+    <div class="dash-section" style="padding-top:20px">
+      <div class="dash-sec-title"><span>📋</span> All Selected Procedures (${allSelProc.length})</div>
+      <div id="selProcList">
+        ${allSelProc.slice(0,PREVIEW).map(r=>`
+          <div class="selected-list-item" onclick="switchTab('procedures')">
+            <span style="flex:1;font-size:13px">${r.item}</span>
+            <span class="status-badge ${r.mastered?'status-mastered':'status-selected'}">${r.mastered?'★ Mastered':'Selected'}</span>
+          </div>`).join('')}
+      </div>
+      ${allSelProc.length > PREVIEW ? `
+        <button class="collapsible-toggle" onclick="toggleSelProcList(${JSON.stringify(allSelProc)})">
+          ▼ Show all ${allSelProc.length} procedures
+        </button>` : ''}
+    </div>` : ''}
+
+    <!-- ⑤b FULL SELECTED COMPLICATIONS LIST -->
+    ${allSelComp.length ? `
+    <div class="dash-section" style="padding-top:20px">
+      <div class="dash-sec-title"><span>⚠️</span> All Selected Complications (${allSelComp.length})</div>
+      <div id="selCompList">
+        ${allSelComp.slice(0,PREVIEW).map(r=>`
+          <div class="selected-list-item" onclick="switchTab('complications')">
+            <span style="flex:1;font-size:13px">${r.item}</span>
+            <span class="status-badge ${r.known?'status-known':'status-studying'}">${r.known?'✓ Known':'Studying'}</span>
+          </div>`).join('')}
+      </div>
+      ${allSelComp.length > PREVIEW ? `
+        <button class="collapsible-toggle" style="color:var(--red)" onclick="toggleSelCompList(${JSON.stringify(allSelComp)})">
+          ▼ Show all ${allSelComp.length} complications
+        </button>` : ''}
+    </div>` : ''}
+
+    <!-- ⑥ SHARE PROGRESS -->
+    <div class="dash-section" style="padding-top:20px">
+      <div class="dash-sec-title"><span>📤</span> Share Progress</div>
+      <button class="share-btn" onclick="shareProgress()">
+        📤 Export My Progress Summary
+      </button>
+    </div>
+  `;
+}
+
+function toggleSelProcList(allItems) {
+  const el = document.getElementById('selProcList');
+  if (!el) return;
+  const isExpanded = el.dataset.expanded === '1';
+  if (isExpanded) {
+    el.innerHTML = allItems.slice(0,5).map(r=>`
+      <div class="selected-list-item" onclick="switchTab('procedures')">
+        <span style="flex:1;font-size:13px">${r.item}</span>
+        <span class="status-badge ${r.mastered?'status-mastered':'status-selected'}">${r.mastered?'★ Mastered':'Selected'}</span>
+      </div>`).join('');
+    el.dataset.expanded = '0';
+    el.nextElementSibling.textContent = `▼ Show all ${allItems.length} procedures`;
+  } else {
+    el.innerHTML = allItems.map(r=>`
+      <div class="selected-list-item" onclick="switchTab('procedures')">
+        <span style="flex:1;font-size:13px">${r.item}</span>
+        <span class="status-badge ${r.mastered?'status-mastered':'status-selected'}">${r.mastered?'★ Mastered':'Selected'}</span>
+      </div>`).join('');
+    el.dataset.expanded = '1';
+    el.nextElementSibling.textContent = '▲ Show less';
+  }
+}
+
+function toggleSelCompList(allItems) {
+  const el = document.getElementById('selCompList');
+  if (!el) return;
+  const isExpanded = el.dataset.expanded === '1';
+  if (isExpanded) {
+    el.innerHTML = allItems.slice(0,5).map(r=>`
+      <div class="selected-list-item" onclick="switchTab('complications')">
+        <span style="flex:1;font-size:13px">${r.item}</span>
+        <span class="status-badge ${r.known?'status-known':'status-studying'}">${r.known?'✓ Known':'Studying'}</span>
+      </div>`).join('');
+    el.dataset.expanded = '0';
+    el.nextElementSibling.textContent = `▼ Show all ${allItems.length} complications`;
+  } else {
+    el.innerHTML = allItems.map(r=>`
+      <div class="selected-list-item" onclick="switchTab('complications')">
+        <span style="flex:1;font-size:13px">${r.item}</span>
+        <span class="status-badge ${r.known?'status-known':'status-studying'}">${r.known?'✓ Known':'Studying'}</span>
+      </div>`).join('');
+    el.dataset.expanded = '1';
+    el.nextElementSibling.textContent = '▲ Show less';
+  }
+}
+
+function shareProgress() {
+  const pSel  = Object.keys(state.procSelected).length;
+  const pMast = Object.keys(state.procMastered).length;
+  const cSel  = Object.keys(state.compSelected).length;
+  const cKnown= Object.keys(state.compKnown).length;
+  const procScore = pSel ? Math.round(pMast/pSel*100) : 0;
+  const compScore = cSel ? Math.round(cKnown/cSel*100) : 0;
+  const overall   = (pSel||cSel) ? (pSel&&cSel ? Math.round(procScore*0.6+compScore*0.4) : pSel ? procScore : compScore) : 0;
+
+  const lines = [
+    '🦷 DENTAL MASTERY PROGRESS REPORT',
+    '═'.repeat(38),
+    '',
+    `📊 Overall Score: ${overall}%`,
+    `📅 Date: ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}`,
+    '',
+    '── PROCEDURES ──',
+    `Selected:  ${pSel}`,
+    `Mastered:  ${pMast} (${procScore}%)`,
+    `Remaining: ${pSel - pMast}`,
+    '',
+    '── COMPLICATIONS ──',
+    `Studying:  ${cSel}`,
+    `Known:     ${cKnown} (${compScore}%)`,
+    `Remaining: ${cSel - cKnown}`,
+    '',
+    '── BY CATEGORY ──',
+  ];
+  PROC_CATS.forEach(cat => {
+    const sel  = cat.items.filter(i=>state.procSelected[i]).length;
+    const mast = cat.items.filter(i=>state.procMastered[i]).length;
+    if (sel) lines.push(`${cat.icon} ${cat.name}: ${mast}/${sel} mastered`);
+  });
+  lines.push('');
+  COMP_CATS.forEach(cat => {
+    const sel   = cat.items.filter(i=>state.compSelected[i]).length;
+    const known = cat.items.filter(i=>state.compKnown[i]).length;
+    if (sel) lines.push(`${cat.icon} ${cat.name}: ${known}/${sel} known`);
+  });
+  lines.push('', '─'.repeat(38));
+  lines.push('Generated by Dental Mastery App');
+
+  const text = lines.join('\n');
+  if (navigator.share) {
+    navigator.share({ title: 'My Dental Mastery Progress', text }).catch(()=>{});
+  } else {
+    const blob = new Blob([text], {type:'text/plain'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'dental-mastery-progress.txt';
+    a.click();
+  }
+  showToast('📤 Progress exported!');
+}
+
+// ════════════════════════════════════════
+// TOOLBAR CHIPS
+// ════════════════════════════════════════
+function buildToolbars() {
+  const pt = document.getElementById('p-toolbar');
+  pt.innerHTML = `<button class="chip active" onclick="filterProc('all',this)">All</button>`
+    + PROC_CATS.map(c => `<button class="chip" onclick="filterProc('${c.id}',this)">${c.icon} ${c.name}</button>`).join('')
+    + `<input class="search-input" type="text" placeholder="Search procedures…" id="p-search" oninput="renderProc()">`;
+
+  const ct = document.getElementById('c-toolbar');
+  ct.innerHTML = `<button class="chip active" onclick="filterComp('all',this)">All</button>`
+    + COMP_CATS.map(c => `<button class="chip" onclick="filterComp('${c.id}',this)">${c.icon} ${c.name}</button>`).join('')
+    + `<input class="search-input" type="text" placeholder="Search complications…" id="c-search" oninput="renderComp()">`;
+}
+
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+function clearAll(module) {
+  if (!confirm(`Clear all ${module === 'proc' ? 'procedure' : 'complication'} selections? This cannot be undone.`)) return;
+  if (module === 'proc') { state.procSelected = {}; state.procMastered = {}; renderProc(); }
+  else { state.compSelected = {}; state.compKnown = {}; renderComp(); }
+  saveState();
+  showToast('Cleared');
+}
+
+function exportData(module) {
+  let lines = [];
+  if (module === 'proc') {
+    lines.push('=== DENTAL PROCEDURE MASTERY PLAN ===\n');
+    PROC_CATS.forEach(cat => {
+      const selected = cat.items.filter(i => state.procSelected[i]);
+      if (!selected.length) return;
+      lines.push(`\n${cat.icon} ${cat.name.toUpperCase()}`);
+      lines.push('-'.repeat(50));
+      selected.forEach(i => lines.push(`[${state.procMastered[i] ? '★' : ' '}] ${i}`));
+    });
+    const tot = Object.keys(state.procSelected).length;
+    const mast = Object.keys(state.procMastered).length;
+    lines.push(`\n\nTotal: ${tot} selected · ${mast} mastered`);
+  } else {
+    lines.push('=== DENTAL COMPLICATIONS STUDY LIST ===\n');
+    COMP_CATS.forEach(cat => {
+      const selected = cat.items.filter(i => state.compSelected[i]);
+      if (!selected.length) return;
+      lines.push(`\n${cat.icon} ${cat.name.toUpperCase()}`);
+      lines.push('-'.repeat(50));
+      selected.forEach(i => lines.push(`[${state.compKnown[i] ? '✓' : ' '}] ${i}`));
+    });
+    const tot = Object.keys(state.compSelected).length;
+    const known = Object.keys(state.compKnown).length;
+    lines.push(`\n\nTotal: ${tot} studying · ${known} known`);
+  }
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = module === 'proc' ? 'procedure-mastery.txt' : 'complications-study.txt';
+  a.click();
+  showToast('Exported!');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function renderAll() { buildToolbars(); renderProc(); renderComp(); }
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+loadState();
+</script>
+
+<!-- ══════════ DETAIL MODAL ══════════ -->
+<div class="modal-overlay" id="detailOverlay" onclick="overlayClose(event)">
+  <div class="modal-sheet" id="detailSheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-tag" id="detailTag"></div>
+      <div class="modal-title-text" id="detailTitle"></div>
+    </div>
+
+    <!-- NOTES SECTION -->
+    <div class="modal-section">
+      <div class="modal-section-label">📝 My Notes</div>
+      <textarea class="notes-area" id="detailNotes" placeholder="Write your clinical notes, tips, mnemonics…"></textarea>
+      <button class="save-note-btn" id="saveNoteBtn" onclick="saveNote()">Save Note</button>
+    </div>
+
+    <!-- LINKED SECTION -->
+    <div class="modal-section">
+      <div class="modal-section-label" id="linkedLabel">🔗 Related</div>
+      <div class="linked-list" id="linkedList"></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
